@@ -29,7 +29,7 @@ export default function Home() {
         return
       }
 
-      setState({ phase: 'results', report: data.report, citations: data.citations })
+      setState({ phase: 'results', report: data.report, citations: data.citations, form })
     } catch {
       setState({
         phase: 'error',
@@ -39,10 +39,6 @@ export default function Home() {
     }
   }
 
-  function handleRetry(form: FormData) {
-    handleSubmit(form)
-  }
-
   function handleReset() {
     setState({ phase: 'landing' })
   }
@@ -50,15 +46,22 @@ export default function Home() {
   if (state.phase === 'loading') return <Loading />
 
   if (state.phase === 'results')
-    return <Results report={state.report} citations={state.citations} onReset={handleReset} />
+    return (
+      <Results
+        report={state.report}
+        citations={state.citations}
+        form={state.form}
+        onReset={handleReset}
+        onReanalyse={handleSubmit}
+      />
+    )
 
-  // landing + error both show Landing (error passes message down)
   return (
     <Landing
       onSubmit={handleSubmit}
       errorMessage={state.phase === 'error' ? state.message : undefined}
       retryForm={state.phase === 'error' ? state.form : undefined}
-      onRetry={state.phase === 'error' ? handleRetry : undefined}
+      onRetry={state.phase === 'error' ? handleSubmit : undefined}
     />
   )
 }

@@ -2,7 +2,7 @@
 'use client'
 
 import { useState } from 'react'
-import type { PathoraReport, Citation } from '@/lib/types'
+import type { PathoraReport, Citation, FormData } from '@/lib/types'
 import SectionCard from './SectionCard'
 import ConditionRadar from './ConditionRadar'
 import EvidenceMap from './EvidenceMap'
@@ -10,6 +10,7 @@ import PopulationGaps from './PopulationGaps'
 import DifferentialRadar from './DifferentialRadar'
 import NextSteps from './NextSteps'
 import ConfidenceFooter from './ConfidenceFooter'
+import RefinementPanel from './RefinementPanel'
 
 const NAV_ITEMS = [
   { id: 'summary', label: 'Summary' },
@@ -23,10 +24,12 @@ const NAV_ITEMS = [
 interface Props {
   report: PathoraReport
   citations: Citation[]
+  form: FormData
   onReset: () => void
+  onReanalyse: (form: FormData) => void
 }
 
-export default function Results({ report, citations, onReset }: Props) {
+export default function Results({ report, citations, form, onReset, onReanalyse }: Props) {
   const [activeSection, setActiveSection] = useState('summary')
 
   function scrollTo(id: string) {
@@ -146,6 +149,11 @@ export default function Results({ report, citations, onReset }: Props) {
           <PopulationGaps data={report.populationGaps} delay={300} />
           <DifferentialRadar data={report.differentialRadar} delay={400} />
           <NextSteps data={report.nextSteps} delay={500} />
+          <RefinementPanel
+            questions={report.followUpQuestions ?? []}
+            form={form}
+            onReanalyse={onReanalyse}
+          />
           <ConfidenceFooter />
         </div>
       </main>

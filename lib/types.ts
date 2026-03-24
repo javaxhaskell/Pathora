@@ -37,6 +37,7 @@ export interface PathoraReport {
   populationGaps: PopulationGap[]
   differentialRadar: DifferentialCondition[]
   nextSteps: string[]
+  followUpQuestions: string[]
 }
 
 export interface Citation {
@@ -51,6 +52,7 @@ export interface FormData {
   presentation: string
   suspectedCondition: string
   patientInfo: string
+  additionalContext?: string
 }
 
 export type AppPhase = 'landing' | 'loading' | 'results' | 'error'
@@ -58,7 +60,7 @@ export type AppPhase = 'landing' | 'loading' | 'results' | 'error'
 export type AppState =
   | { phase: 'landing' }
   | { phase: 'loading' }
-  | { phase: 'results'; report: PathoraReport; citations: Citation[] }
+  | { phase: 'results'; report: PathoraReport; citations: Citation[]; form: FormData }
   | { phase: 'error'; message: string; form: FormData }
 
 export type AnalyseResponse =

@@ -10,6 +10,7 @@ describe('validateReportShape', () => {
       populationGaps: [],
       differentialRadar: [],
       nextSteps: ['Step 1'],
+      followUpQuestions: [],
     }
     expect(() => validateReportShape(report)).not.toThrow()
   })

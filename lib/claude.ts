@@ -10,6 +10,7 @@ const REQUIRED_KEYS: (keyof PathoraReport)[] = [
   'populationGaps',
   'differentialRadar',
   'nextSteps',
+  'followUpQuestions',
 ]
 
 export function validateReportShape(data: unknown): PathoraReport {
@@ -23,11 +24,15 @@ export function validateReportShape(data: unknown): PathoraReport {
 }
 
 export function buildUserMessage(form: FormData): string {
-  return [
+  const parts = [
     `Analyse this presentation: ${form.presentation}`,
     `Suspected condition: ${form.suspectedCondition.trim() || 'not specified'}`,
     `Patient: ${form.patientInfo.trim() || 'not specified'}`,
-  ].join('. ')
+  ]
+  if (form.additionalContext?.trim()) {
+    parts.push(`Additional context from clinician: ${form.additionalContext.trim()}`)
+  }
+  return parts.join('. ')
 }
 
 const SYSTEM_PROMPT = `You are Pathora, a diagnostic intelligence engine built to support clinical decision-making for ambiguous presentations and rare diseases. You analyse patient presentations against published medical literature, diagnostic criteria from major guideline bodies (WHO, DSM-5, ICD-11, NICE, ACR, AHA, and others as relevant), and known evidence quality.
@@ -50,7 +55,8 @@ Respond with this exact JSON structure (all fields required):
   "evidenceMap": [{ "criterion": "string", "strength": "Strong|Moderate|Weak|Contested", "explanation": "string", "pmids": ["string"] }],
   "populationGaps": [{ "group": "string", "gap": "string" }],
   "differentialRadar": [{ "condition": "string", "relevance": "string", "distinguisher": "string" }],
-  "nextSteps": ["string — specific actionable investigative step"]
+  "nextSteps": ["string — specific actionable investigative step"],
+  "followUpQuestions": ["string — specific clinical question that would meaningfully change this analysis if answered. Only include if the presentation is genuinely ambiguous. Empty array if the presentation is sufficiently detailed."]
 }`
 
 export async function analysePresentation(
