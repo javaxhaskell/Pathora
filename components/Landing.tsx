@@ -4,8 +4,36 @@
 import { useState, useRef, useEffect } from 'react'
 import type { FormData } from '@/lib/types'
 
-const EXAMPLE_TEXT =
-  '28F, 3 months fatigue, joint pain, brain fog, photosensitivity. Meets 3 of 6 fibromyalgia criteria but GP uncertain. No prior autoimmune history.'
+const EXAMPLES = [
+  {
+    label: 'Fibromyalgia vs Lupus',
+    presentation:
+      '28F, 3 months fatigue, joint pain, brain fog, photosensitivity. Meets 3 of 6 fibromyalgia criteria but GP uncertain. No prior autoimmune history.',
+    suspectedCondition: 'Fibromyalgia',
+    patientInfo: '28F',
+  },
+  {
+    label: 'Hypermobile EDS',
+    presentation:
+      '19F, lifelong joint hypermobility, chronic widespread pain since adolescence, recurrent joint subluxations (shoulder, knee, ankle). Fatigue, POTS symptoms (dizziness on standing, tachycardia). Skin not fragile. Beighton score 7/9. No family history of connective tissue disorder documented. Previously told "just flexible".',
+    suspectedCondition: 'Hypermobile Ehlers-Danlos Syndrome',
+    patientInfo: '19F',
+  },
+  {
+    label: 'Post-COVID / Long COVID',
+    presentation:
+      '41M, confirmed COVID-19 14 months ago (mild acute illness, not hospitalised). Persistent fatigue, cognitive impairment ("brain fog"), exertional post-malaise lasting days after mild activity, sleep disruption, intermittent breathlessness. No prior chronic illness. Cardiopulmonary workup unremarkable. Symptoms fluctuate — worse after exertion or stress.',
+    suspectedCondition: 'Long COVID / Post-acute sequelae SARS-CoV-2',
+    patientInfo: '41M',
+  },
+  {
+    label: 'Adult ADHD',
+    presentation:
+      '34M, lifelong difficulty sustaining attention, chronic disorganisation, impulsivity. Recently lost job due to missed deadlines. Self-reports always feeling "on the go", unable to complete tasks, forgetting appointments. No childhood diagnosis. Significant anxiety secondary to functional failures. Sleep normal. No substance use. PHQ-9 mild.',
+    suspectedCondition: 'ADHD (inattentive/combined type)',
+    patientInfo: '34M',
+  },
+]
 
 interface Props {
   onSubmit: (form: FormData) => void
@@ -28,10 +56,11 @@ export default function Landing({ onSubmit, errorMessage, retryForm, onRetry }: 
     ta.style.height = ta.scrollHeight + 'px'
   }, [presentation])
 
-  function loadExample() {
-    setPresentation(EXAMPLE_TEXT)
-    setSuspectedCondition('Fibromyalgia')
-    setPatientInfo('28F')
+  function loadExample(index: number) {
+    const ex = EXAMPLES[index]
+    setPresentation(ex.presentation)
+    setSuspectedCondition(ex.suspectedCondition)
+    setPatientInfo(ex.patientInfo)
   }
 
   function handleSubmit(e: React.FormEvent) {
@@ -87,14 +116,19 @@ export default function Landing({ onSubmit, errorMessage, retryForm, onRetry }: 
           </p>
 
           <form onSubmit={handleSubmit} className="space-y-3">
-            {/* Try example */}
-            <button
-              type="button"
-              onClick={loadExample}
-              className="text-xs text-primary bg-primary/10 border border-primary/20 rounded px-3 py-1.5 hover:bg-primary/15 transition-colors"
-            >
-              ↗ Try example — fibromyalgia vs lupus presentation
-            </button>
+            {/* Example cases */}
+            <div className="flex flex-wrap gap-2">
+              {EXAMPLES.map((ex, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  onClick={() => loadExample(i)}
+                  className="text-xs text-primary bg-primary/10 border border-primary/20 rounded px-3 py-1.5 hover:bg-primary/15 transition-colors"
+                >
+                  ↗ {ex.label}
+                </button>
+              ))}
+            </div>
 
             {/* Textarea */}
             <textarea

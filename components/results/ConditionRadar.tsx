@@ -60,7 +60,9 @@ export default function ConditionRadar({ data, delay }: Props) {
               {consensusPct}%
             </span>
           </div>
-          <span className="text-[10px] text-text-secondary text-center">consensus</span>
+          <span className="text-[10px] text-text-secondary text-center leading-tight">
+            {consensusPct === 0 ? 'no agreement' : consensusPct === 100 ? 'full agreement' : 'partial'}
+          </span>
         </div>
       </div>
 
