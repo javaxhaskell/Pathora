@@ -70,13 +70,17 @@ export async function analysePresentation(
     : ''
 
   const message = await client.messages.create({
-    model: 'claude-sonnet-4-20250514',
+    model: 'claude-sonnet-4-5-20251001',
     max_tokens: 4096,
     system: SYSTEM_PROMPT + contextSection,
     messages: [{ role: 'user', content: buildUserMessage(form) }],
   })
 
-  const text = message.content[0].type === 'text' ? message.content[0].text : ''
+  const raw = message.content[0].type === 'text' ? message.content[0].text : ''
+  // Strip markdown code fences if Claude wraps the JSON
+  const text = raw.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '').trim()
   const parsed = JSON.parse(text)
+  // Default followUpQuestions to [] if the model omits it
+  if (!Array.isArray(parsed.followUpQuestions)) parsed.followUpQuestions = []
   return validateReportShape(parsed)
 }
